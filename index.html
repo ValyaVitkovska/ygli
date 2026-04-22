@@ -1,0 +1,266 @@
+import React, { useState } from 'react';
+import { CheckCircle2, XCircle, ArrowRight, RotateCcw, Trophy, BookOpen } from 'lucide-react';
+
+// Масив с въпросите за играта
+const questions = [
+  {
+    questionText: 'Кой ъгъл в окръжността има своя връх в центъра на окръжността?',
+    answerOptions: [
+      { answerText: 'Вписан ъгъл', isCorrect: false },
+      { answerText: 'Централен ъгъл', isCorrect: true },
+      { answerText: 'Ъгъл между допирателна и хорда', isCorrect: false },
+      { answerText: 'Периферен ъгъл', isCorrect: false },
+    ],
+  },
+  {
+    questionText: 'Каква е градусната мярка на вписан ъгъл, който се опира на диаметър (полуокръжност)?',
+    answerOptions: [
+      { answerText: '45°', isCorrect: false },
+      { answerText: '90°', isCorrect: true },
+      { answerText: '180°', isCorrect: false },
+      { answerText: '60°', isCorrect: false },
+    ],
+  },
+  {
+    questionText: 'Каква е връзката между вписан ъгъл и централен ъгъл, опиращи се на една и съща дъга?',
+    answerOptions: [
+      { answerText: 'Вписаният е два пъти по-голям от централния', isCorrect: false },
+      { answerText: 'Те са равни', isCorrect: false },
+      { answerText: 'Сборът им е 180°', isCorrect: false },
+      { answerText: 'Вписаният е половината от централния', isCorrect: true },
+    ],
+  },
+  {
+    questionText: 'Ако мярката на една дъга е 80°, колко градуса е вписаният ъгъл, който се опира на нея?',
+    answerOptions: [
+      { answerText: '80°', isCorrect: false },
+      { answerText: '160°', isCorrect: false },
+      { answerText: '40°', isCorrect: true },
+      { answerText: '20°', isCorrect: false },
+    ],
+  },
+  {
+    questionText: 'Кое твърдение е вярно за всички вписани ъгли, опиращи се на една и съща дъга?',
+    answerOptions: [
+      { answerText: 'Сборът им е 90°', isCorrect: false },
+      { answerText: 'Те са равни', isCorrect: true },
+      { answerText: 'Сборът им е 180°', isCorrect: false },
+      { answerText: 'Те са правоъгълни', isCorrect: false },
+    ],
+  },
+  {
+    questionText: 'Ъгъл, чийто връх е ВЪТРЕ в окръжността (пресичащи се хорди), се изчислява като:',
+    answerOptions: [
+      { answerText: 'Полуразликата от съответните дъги', isCorrect: false },
+      { answerText: 'Мярката на дъгата, на която се опира', isCorrect: false },
+      { answerText: 'Полусумата от двете съответни дъги', isCorrect: true },
+      { answerText: 'Двойната стойност на дъгата', isCorrect: false },
+    ],
+  },
+  {
+    questionText: 'Колко е ъгълът с връх ИЗВЪН окръжността (от две пресекателни), ако дъгите са 100° и 30°?',
+    answerOptions: [
+      { answerText: '65°', isCorrect: false },
+      { answerText: '130°', isCorrect: false },
+      { answerText: '35°', isCorrect: true },
+      { answerText: '70°', isCorrect: false },
+    ],
+  },
+  {
+    questionText: 'Ъгълът между допирателна и хорда, прекарана през допирната точка, е равен на:',
+    answerOptions: [
+      { answerText: 'Мярката на дъгата, заключена между тях', isCorrect: false },
+      { answerText: 'Половината от дъгата, заключена между тях', isCorrect: true },
+      { answerText: 'Двойната мярка на дъгата', isCorrect: false },
+      { answerText: 'Винаги 90°', isCorrect: false },
+    ],
+  },
+  {
+    questionText: 'В четириъгълник, вписан в окръжност, сумата на всеки два срещуположни ъгъла е:',
+    answerOptions: [
+      { answerText: '90°', isCorrect: false },
+      { answerText: '360°', isCorrect: false },
+      { answerText: '270°', isCorrect: false },
+      { answerText: '180°', isCorrect: true },
+    ],
+  },
+  {
+    questionText: 'Ако централният ъгъл е 120°, каква е мярката на дъгата, на която той се опира?',
+    answerOptions: [
+      { answerText: '60°', isCorrect: false },
+      { answerText: '120°', isCorrect: true },
+      { answerText: '240°', isCorrect: false },
+      { answerText: '180°', isCorrect: false },
+    ],
+  },
+];
+
+export default function App() {
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [showScore, setShowScore] = useState(false);
+  const [score, setScore] = useState(0);
+  const [hasAnswered, setHasAnswered] = useState(false);
+  const [selectedAnswerIndex, setSelectedAnswerIndex] = useState(null);
+
+  // Обработва избора на отговор
+  const handleAnswerOptionClick = (isCorrect, index) => {
+    if (hasAnswered) return; // Предотвратява многократни кликвания
+
+    setSelectedAnswerIndex(index);
+    setHasAnswered(true);
+
+    if (isCorrect) {
+      setScore(score + 1);
+    }
+  };
+
+  // Преминаване към следващия въпрос или показване на резултата
+  const handleNextQuestion = () => {
+    const nextQuestion = currentQuestion + 1;
+    if (nextQuestion < questions.length) {
+      setCurrentQuestion(nextQuestion);
+      setHasAnswered(false);
+      setSelectedAnswerIndex(null);
+    } else {
+      setShowScore(true);
+    }
+  };
+
+  // Рестартиране на играта
+  const restartGame = () => {
+    setCurrentQuestion(0);
+    setShowScore(false);
+    setScore(0);
+    setHasAnswered(false);
+    setSelectedAnswerIndex(null);
+  };
+
+  // Изчисляване на процент успеваемост
+  const percentage = Math.round((score / questions.length) * 100);
+
+  return (
+    <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4 font-sans text-slate-800">
+      <div className="w-full max-w-2xl bg-white rounded-3xl shadow-xl overflow-hidden">
+        
+        {/* Хедър */}
+        <div className="bg-indigo-600 p-6 flex items-center justify-between text-white">
+          <div className="flex items-center gap-3">
+            <BookOpen className="w-8 h-8 text-indigo-200" />
+            <h1 className="text-2xl font-bold">Видове ъгли в окръжност</h1>
+          </div>
+          {!showScore && (
+            <div className="bg-indigo-500 px-4 py-2 rounded-full font-semibold">
+              Въпрос {currentQuestion + 1} / {questions.length}
+            </div>
+          )}
+        </div>
+
+        <div className="p-6 md:p-8">
+          {showScore ? (
+            // Екран с крайния резултат
+            <div className="text-center py-8">
+              <Trophy className={`w-24 h-24 mx-auto mb-6 ${percentage >= 80 ? 'text-yellow-400' : percentage >= 50 ? 'text-slate-400' : 'text-orange-400'}`} />
+              <h2 className="text-3xl font-bold mb-2">Играта приключи!</h2>
+              <p className="text-xl text-slate-600 mb-8">
+                Твоят резултат е <span className="font-bold text-indigo-600">{score}</span> от <span className="font-bold">{questions.length}</span> точки.
+                ({percentage}%)
+              </p>
+              
+              <div className="mb-8">
+                {percentage === 100 ? (
+                  <p className="text-green-600 font-medium">Перфектно! Ти си истински експерт по геометрия!</p>
+                ) : percentage >= 70 ? (
+                  <p className="text-indigo-600 font-medium">Много добра работа! Познаваш добре свойствата на ъглите.</p>
+                ) : percentage >= 50 ? (
+                  <p className="text-orange-500 font-medium">Имаш базови знания, но можеш да се справиш и по-добре. Опитай пак!</p>
+                ) : (
+                  <p className="text-red-500 font-medium">Изглежда имаш нужда от малко преговор. Не се отказвай, опитай отново!</p>
+                )}
+              </div>
+
+              <button
+                onClick={restartGame}
+                className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-xl transition-colors duration-200"
+              >
+                <RotateCcw className="w-5 h-5" />
+                Играй отново
+              </button>
+            </div>
+          ) : (
+            // Екран с въпрос
+            <div>
+              <div className="mb-8">
+                <h2 className="text-2xl font-semibold leading-tight text-slate-800">
+                  {questions[currentQuestion].questionText}
+                </h2>
+              </div>
+
+              <div className="flex flex-col gap-3">
+                {questions[currentQuestion].answerOptions.map((answerOption, index) => {
+                  
+                  // Логика за стилизиране на бутоните в зависимост от състоянието
+                  let buttonClass = "w-full text-left p-4 rounded-xl border-2 transition-all duration-200 flex items-center justify-between ";
+                  
+                  if (!hasAnswered) {
+                    buttonClass += "border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 cursor-pointer";
+                  } else {
+                    buttonClass += "cursor-default ";
+                    if (answerOption.isCorrect) {
+                      buttonClass += "border-green-500 bg-green-50 text-green-800"; // Правилният отговор винаги светва в зелено
+                    } else if (index === selectedAnswerIndex) {
+                      buttonClass += "border-red-500 bg-red-50 text-red-800"; // Грешният избран отговор светва в червено
+                    } else {
+                      buttonClass += "border-slate-200 opacity-50"; // Останалите опции се затъмняват
+                    }
+                  }
+
+                  return (
+                    <button
+                      key={index}
+                      onClick={() => handleAnswerOptionClick(answerOption.isCorrect, index)}
+                      className={buttonClass}
+                      disabled={hasAnswered}
+                    >
+                      <span className="text-lg">{answerOption.answerText}</span>
+                      
+                      {/* Показване на икона само след даден отговор */}
+                      {hasAnswered && answerOption.isCorrect && (
+                        <CheckCircle2 className="w-6 h-6 text-green-500 flex-shrink-0" />
+                      )}
+                      {hasAnswered && index === selectedAnswerIndex && !answerOption.isCorrect && (
+                        <XCircle className="w-6 h-6 text-red-500 flex-shrink-0" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Бутон за следващ въпрос */}
+              {hasAnswered && (
+                <div className="mt-8 flex justify-end">
+                  <button
+                    onClick={handleNextQuestion}
+                    className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors duration-200 animate-fade-in"
+                  >
+                    {currentQuestion === questions.length - 1 ? 'Виж резултата' : 'Следващ въпрос'}
+                    <ArrowRight className="w-5 h-5" />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+        
+        {/* Прогрес бар */}
+        {!showScore && (
+          <div className="h-2 w-full bg-slate-100">
+            <div 
+              className="h-full bg-indigo-500 transition-all duration-300 ease-out"
+              style={{ width: `${((currentQuestion) / questions.length) * 100}%` }}
+            ></div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
